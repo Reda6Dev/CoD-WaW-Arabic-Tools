@@ -115,6 +115,7 @@ KEYNAMES = {'KEY_' + n for n in 'TAB ENTER ESCAPE SPACE BACKSPACE ALT CTRL SHIFT
 def kind(k):
     return '%s (%s)' % (k, KIND[k]) if LANG == 'ar' else k
 
+_POINTER_FIX_DEFAULT = ffcore.POINTER_FIX
 ONLY_FF = None      # --ff=a.ff,b.ff : work with these .ff files only (to test one mission at a time)
 for _a in sys.argv[2:]:
     if _a.startswith('--ff='): ONLY_FF = {(x if x.endswith('.ff') else x + '.ff').lower() for x in _a[5:].split(',') if x}
@@ -327,6 +328,7 @@ def analyse(wrap, only=None):
                 print('        %+4d  %s   |  %s  ->  %s' % (g, k, eng.get(k, '')[:60], tr.get(k, '')[:60])); report.append('SIZE %+d %s' % (g, k))
             results[name] = (None, -anchor_bad[0][0]); problems += 0 if only else 1; continue
         if SIZE_GROW_ALL: ff.GROW_MAX_FALSE = 1e12
+        ffcore.POINTER_FIX = _POINTER_FIX_DEFAULT and name.lower() != 'ui.ff'      # pointer fix puts squares on the WaW main menu (ui.ff)
         stream, pad = ff.render(nv, grow=SIZE_GROW)
         results[name] = (stream, pad); ff.built_starts = list(ff.last_starts)
         if stream is not None and any(ff.last_grow): print(t('grown', name, sum(ff.last_grow), ' + '.join(str(g) for g in ff.last_grow if g)))

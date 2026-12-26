@@ -56,6 +56,9 @@ else:
     KEEP = read_keep() & set(chr(c) for c in range(65, 91))
     SMAP, DROPPED = apply_keep(SMAP_BASE, KEEP)
     AVAILABLE_CAPS = set('XYZ') | KEEP                  # Latin capitals the font really contains
+# WaW draws byte codes 187-190 in white whatever the text colour is. Teh (very common) sits there, so it trades codes with four rare shapes.
+for _teh, _rare in ((0xFE95, 0xFEC5), (0xFE96, 0xFE82), (0xFE97, 0xFEA5), (0xFE98, 0xFECE)):
+    if str(_teh) in SMAP and str(_rare) in SMAP: SMAP[str(_teh)], SMAP[str(_rare)] = SMAP[str(_rare)], SMAP[str(_teh)]
 FREED = '`~|#$@<>=*' + ''.join(chr(c) for c in range(65, 91) if chr(c) not in AVAILABLE_CAPS)   # ASCII slots that hold Arabic shapes (or nothing)
 
 def lower_unavailable(s):
